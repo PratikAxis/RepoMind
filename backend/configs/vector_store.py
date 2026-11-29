@@ -38,6 +38,9 @@ def init_vector_store(chunks, embedding_model, persist_directory=None, collectio
     )
 
     if texts:
-        vector_db.add_texts(texts=texts, metadatas=metadatas)
+        batch_size = 128
+        for start in range(0, len(texts), batch_size):
+            end = start + batch_size
+            vector_db.add_texts(texts=texts[start:end], metadatas=metadatas[start:end])
 
     return vector_db

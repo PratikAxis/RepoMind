@@ -7,7 +7,7 @@ from langchain_core.output_parsers import StrOutputParser
 
 try:
     from langchain_groq import ChatGroq
-except ImportError:  # pragma: no cover - optional dependency
+except ImportError:  
     ChatGroq = None
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -35,7 +35,7 @@ def get_llm():
         raise RuntimeError("langchain_groq is not installed.")
 
     return ChatGroq(
-        model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+        model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
         temperature=0,
         groq_api_key=groq_api_key,
     )

@@ -47,8 +47,8 @@ async def debug():
 
 
 class IngestRequest(BaseModel):
-    url: str           # GitHub/GitLab repo URL
-    clone_dir: str     # Local directory to clone the repo into
+    url: str          
+    clone_dir: str   
     branch: str = "main"
 
 
@@ -57,21 +57,21 @@ class QueryRequest(BaseModel):
 
 
 @app.post("/ingest")
-async def ingest_repo(request: IngestRequest):
+def ingest_repo(request: IngestRequest):
     try:
-        # 1. Clone repo and load documents
+      
         docs = load_remote_repo(request.url, request.clone_dir, request.branch)
 
         if not docs:
             raise HTTPException(status_code=404, detail="No documents found. Check the URL and branch.")
 
-        # 2. Split into chunks
+       
         chunks = text_chunks(docs)
 
-        # 3. Get embedding model
+        
         embedding_model = get_embedding_model()
 
-        # 4. Close old vector store if any (prevents SQLite lock)
+        
         if hasattr(app.state, "vector_store") and app.state.vector_store is not None:
             try:
                 app.state.vector_store._client.close()
@@ -81,7 +81,7 @@ async def ingest_repo(request: IngestRequest):
             import gc
             gc.collect()
 
-        # 5. Build vector store and RAG chain
+       
         vector_store = init_vector_store(chunks, embedding_model)
         app.state.vector_store = vector_store
         app.state.llm = get_llm()
@@ -102,7 +102,7 @@ async def ingest_repo(request: IngestRequest):
 
 
 @app.post("/query")
-async def query_repo(request: QueryRequest):
+def query_repo(request: QueryRequest):
     if not hasattr(app.state, "rag_chain") or app.state.rag_chain is None:
         raise HTTPException(status_code=400, detail="RAG chain not initialized. Please call /ingest first.")
 
