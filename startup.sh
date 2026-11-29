@@ -10,7 +10,7 @@ BACKEND_PID=$!
 # Render injects PORT env variable. Listen on it if defined, otherwise default to 8501.
 TARGET_PORT=${PORT:-8501}
 echo "Starting RepoMind Frontend UI on port $TARGET_PORT..."
-streamlit run frontend/app.py --server.port "$TARGET_PORT" --server.address 0.0.0.0 > /tmp/frontend.log 2>&1 &
+uvicorn frontend.app:app --host 0.0.0.0 --port "$TARGET_PORT" > /tmp/frontend.log 2>&1 &
 FRONTEND_PID=$!
 
 while kill -0 "$BACKEND_PID" 2>/dev/null && kill -0 "$FRONTEND_PID" 2>/dev/null; do
