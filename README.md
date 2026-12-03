@@ -148,6 +148,16 @@ docker run -p 8501:8501 -e GROQ_API_KEY=your_groq_api_key repomind
 | `GROQ_API_KEY` | API key used for LLM inference | none (required) |
 | `BACKEND_URL` | URL the frontend uses to reach the backend | `http://127.0.0.1:8000` |
 | `PORT` | Frontend port, set automatically by hosting platforms | `8501` |
+| `KEEP_ALIVE_URL` | Public `/health` or base URL pinged by the in-app heartbeat | `RENDER_EXTERNAL_URL` (if set) |
+| `KEEP_ALIVE_INTERVAL_SECONDS` | Interval in seconds between in-app heartbeat pings | `600` |
+| `KEEP_ALIVE_ENABLED` | Set to `false` to disable the in-app heartbeat loop | `true` |
+
+## Keep-Alive (Preventing Render Cold Starts)
+
+Free-tier services on Render spin down after 15 minutes of inactivity. RepoMind exposes a public `GET /health` (and `HEAD /health`) endpoint on the frontend service along with two keep-alive options:
+
+1. **In-App Heartbeat (`frontend/app.py`):** When `KEEP_ALIVE_URL` or Render's `RENDER_EXTERNAL_URL` is set (and `KEEP_ALIVE_ENABLED` is not `false`), the frontend FastAPI lifespan runs a background heartbeat to `/health` every 10 minutes (`KEEP_ALIVE_INTERVAL_SECONDS=600`).
+2. **External Monitor (Recommended backup):** Point any free uptime monitor (such as UptimeRobot or cron-job.org) at `https://repomind-lg5r.onrender.com/health` every 10 minutes so the service stays warm and automatically wakes up even after restarts.
 
 ## Usage
 
